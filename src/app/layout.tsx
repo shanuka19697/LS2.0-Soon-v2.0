@@ -13,10 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LS 2.0 — Next-Generation Web Experience",
+  title: "Learn-Steer 2.0 — Registration",
   description:
-    "Created with Next.js, Tailwind CSS, Lucide Icons, and modern motion animations.",
-  keywords: ["Next.js", "Tailwind CSS", "Lucide Icons", "Framer Motion", "React 19"],
+    "Learn-Steer by Sasnaka Sansada. Join LS 2.0 registration form.",
 };
 
 export default function RootLayout({
@@ -25,11 +24,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
-    >
-      <body className="min-h-full flex flex-col bg-[#070b14] text-slate-100 selection:bg-indigo-500 selection:text-white">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-[#f8fafc] text-slate-800 selection:bg-sky-500 selection:text-white">
         {children}
       </body>
     </html>
