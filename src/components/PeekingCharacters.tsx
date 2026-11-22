@@ -6,27 +6,25 @@ import { motion } from "framer-motion";
 interface PeekingCharactersProps {
   leftImage?: string | null;
   rightImage?: string | null;
-  bottomImage?: string | null;
 }
 
 export function PeekingCharacters({
   leftImage = "/images/left-student.png",
   rightImage = "/images/right-student.png",
-  bottomImage = "/images/bottom-students.png",
 }: PeekingCharactersProps) {
   return (
     <>
-      {/* LEFT CHARACTER: Boy peeking naturally from behind the left card border */}
+      {/* LEFT CHARACTER: Boy peeking beside Full Name / Email */}
       <motion.div
-        initial={{ x: -60, opacity: 0 }}
+        initial={{ x: -40, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 90, damping: 15, delay: 0.2 }}
-        className="absolute -left-12 sm:-left-20 md:-left-24 top-[8%] sm:top-[7%] z-0 pointer-events-none select-none"
+        transition={{ type: "spring", stiffness: 90, damping: 15, delay: 0.15 }}
+        className="absolute -left-10 sm:-left-16 md:-left-20 top-[18%] sm:top-[16%] z-0 pointer-events-none select-none"
       >
         <motion.div
           animate={{
             y: [0, -6, 0],
-            rotate: [-1, 1.5, -1],
+            rotate: [-1, 1, -1],
           }}
           transition={{
             repeat: Infinity,
@@ -39,27 +37,27 @@ export function PeekingCharacters({
             <img
               src={leftImage}
               alt="Left Character"
-              className="w-28 sm:w-40 md:w-44 h-auto drop-shadow-lg object-contain"
+              className="w-28 sm:w-36 md:w-40 h-auto drop-shadow-md object-contain"
               style={{
-                maskImage: "linear-gradient(to bottom, black 70%, transparent 98%)",
-                WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 98%)",
+                maskImage: "linear-gradient(to bottom, black 65%, transparent 95%)",
+                WebkitMaskImage: "linear-gradient(to bottom, black 65%, transparent 95%)",
               }}
             />
           )}
         </motion.div>
       </motion.div>
 
-      {/* RIGHT CHARACTER: Girl peeking naturally from behind the right card border */}
+      {/* RIGHT CHARACTER: Girl peeking beside Email / Phone Number */}
       <motion.div
-        initial={{ x: 60, opacity: 0 }}
+        initial={{ x: 40, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 90, damping: 15, delay: 0.25 }}
-        className="absolute -right-12 sm:-right-20 md:-right-24 top-[12%] sm:top-[10%] z-0 pointer-events-none select-none"
+        transition={{ type: "spring", stiffness: 90, damping: 15, delay: 0.2 }}
+        className="absolute -right-10 sm:-right-16 md:-right-20 top-[22%] sm:top-[20%] z-0 pointer-events-none select-none"
       >
         <motion.div
           animate={{
-            y: [0, -8, 0],
-            rotate: [1, -1.5, 1],
+            y: [0, -6, 0],
+            rotate: [1, -1, 1],
           }}
           transition={{
             repeat: Infinity,
@@ -72,10 +70,10 @@ export function PeekingCharacters({
             <img
               src={rightImage}
               alt="Right Character"
-              className="w-28 sm:w-40 md:w-44 h-auto drop-shadow-lg object-contain"
+              className="w-28 sm:w-36 md:w-40 h-auto drop-shadow-md object-contain"
               style={{
-                maskImage: "linear-gradient(to bottom, black 70%, transparent 98%)",
-                WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 98%)",
+                maskImage: "linear-gradient(to bottom, black 65%, transparent 95%)",
+                WebkitMaskImage: "linear-gradient(to bottom, black 65%, transparent 95%)",
               }}
             />
           )}
