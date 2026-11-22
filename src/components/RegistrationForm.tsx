@@ -72,26 +72,34 @@ export function RegistrationForm({
   };
 
   return (
-    <div className="relative w-full max-w-[430px] sm:max-w-[450px] mx-auto">
-      {/* Outer Card - Exactly matching the reference layout */}
+    <div className="relative w-full max-w-[440px] sm:max-w-[460px] mx-auto">
+      {/* Outer Card */}
       <motion.div
         initial={{ opacity: 0, y: 25, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="relative bg-white rounded-[38px] p-6 sm:p-8 shadow-[0_20px_60px_-15px_rgba(2,132,199,0.22),0_4px_25px_rgba(0,0,0,0.06)] border border-white/80 z-20 overflow-hidden pb-48 sm:pb-52"
+        className="relative bg-white rounded-[32px] sm:rounded-[38px] p-6 sm:p-8 shadow-[0_20px_60px_-15px_rgba(2,132,199,0.22),0_4px_25px_rgba(0,0,0,0.06)] border border-sky-100/60 z-10 overflow-hidden pb-48 sm:pb-52"
       >
         {/* Blue Wave Background inside the Card */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-90"
+          className="absolute inset-0 pointer-events-none opacity-85"
           style={{
             backgroundImage: "url('/images/blue-wave-background.png')",
             backgroundSize: "cover",
-            backgroundPosition: "center",
+            backgroundPosition: "center bottom",
           }}
         />
 
-        {/* Soft White Gradient Layer for crystal-clear readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/92 to-white/10 pointer-events-none" />
+        {/* Soft White Gradient Layer for readability — fades to transparent at bottom to show blue wave */}
+        <div className="absolute inset-0 bg-gradient-to-b from-white/97 via-white/95 to-white/5 pointer-events-none" />
+
+        {/* Decorative blue corner accents (like the reference) */}
+        <div className="absolute top-0 left-0 w-20 h-20 pointer-events-none">
+          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-sky-400/15 to-transparent rounded-tl-[32px]" />
+        </div>
+        <div className="absolute top-0 right-0 w-16 h-16 pointer-events-none">
+          <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-bl from-blue-400/10 to-transparent rounded-tr-[32px]" />
+        </div>
 
         {/* Top Header with Learn-Steer Capsule Logo */}
         <div className="relative z-10 flex justify-center mb-6">
@@ -262,7 +270,7 @@ export function RegistrationForm({
         </AnimatePresence>
 
         {/* BOTTOM STUDENTS: Anchored flush inside the card's bottom curve */}
-        <div className="absolute bottom-0 left-0 right-0 pointer-events-none select-none z-30 flex justify-center">
+        <div className="absolute bottom-0 left-0 right-0 pointer-events-none select-none z-20 flex justify-center overflow-hidden rounded-b-[32px] sm:rounded-b-[38px]">
           <motion.div
             initial={{ y: 25, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -273,9 +281,9 @@ export function RegistrationForm({
               <img
                 src={bottomImage}
                 alt="Audience of Students"
-                className="w-full h-auto object-cover object-top drop-shadow-md"
+                className="w-full h-auto object-cover object-top"
                 style={{
-                  maxHeight: "190px",
+                  maxHeight: "200px",
                 }}
               />
             )}
