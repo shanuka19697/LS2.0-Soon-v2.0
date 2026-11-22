@@ -13,26 +13,21 @@ export default function Home() {
 
   return (
     <main
-      className="relative min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-8 bg-[#0b2b5c] text-slate-800 overflow-x-hidden selection:bg-sky-500 selection:text-white"
+      className="relative min-h-screen w-full flex flex-col items-center justify-center p-3 sm:p-6 bg-[#ebf4fd] text-slate-800 overflow-x-hidden selection:bg-sky-500 selection:text-white"
       style={
         bgImage
           ? {
               backgroundImage: `url(${bgImage})`,
               backgroundSize: "cover",
-              backgroundPosition: "center",
+              backgroundPosition: "center top",
               backgroundRepeat: "no-repeat",
             }
           : {
-              backgroundColor: "#f8fafc",
+              backgroundColor: "#ebf4fd",
             }
       }
     >
-      {/* Subtle overlay if background image is active to enhance white card contrast */}
-      {bgImage && (
-        <div className="absolute inset-0 bg-blue-950/20 backdrop-blur-[1px] pointer-events-none" />
-      )}
-
-      {/* Floating Toolbar to view original wireframe sketch and swap/upload images */}
+      {/* Floating Toolbar for Wireframe Reference & Image testing */}
       <ImageManagerModal
         leftImage={leftImage}
         setLeftImage={setLeftImage}
@@ -44,23 +39,22 @@ export default function Home() {
         setBgImage={setBgImage}
       />
 
-      {/* Center Registration Container with Characters */}
-      <div className="relative w-full max-w-md my-auto pt-8 pb-14 z-10">
-        {/* Peeking Characters & Bottom Crowd */}
+      {/* Main Form Area */}
+      <div className="relative w-full max-w-[430px] sm:max-w-[450px] my-auto py-10 z-10 flex items-center justify-center">
+        {/* Left & Right Peeking Characters (Behind the Card) */}
         <PeekingCharacters
           leftImage={leftImage}
           rightImage={rightImage}
-          bottomImage={bottomImage}
         />
 
-        {/* White Theme Registration Form Card */}
-        <RegistrationForm />
+        {/* Crisp White Card with Bottom Students inside */}
+        <RegistrationForm bottomImage={bottomImage} />
       </div>
 
-      {/* Footer */}
-      <footer className="w-full text-center py-4 text-xs text-white/90 z-10 font-medium drop-shadow-sm">
+      {/* Clean Footer */}
+      <footer className="w-full text-center py-2 text-xs text-slate-600 z-10 font-medium">
         <p>
-          &copy; 2026 <strong className="text-white">Learn-Steer (LS 2.0)</strong> &bull; Organised by Sasnaka Sansada
+          &copy; 2026 <strong className="text-slate-800">Learn-Steer (LS 2.0)</strong> &bull; Organised by Sasnaka Sansada
         </p>
       </footer>
     </main>
