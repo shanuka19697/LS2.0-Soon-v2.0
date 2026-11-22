@@ -14,73 +14,72 @@ export function PeekingCharacters({
 }: PeekingCharactersProps) {
   return (
     <>
-      {/* LEFT CHARACTER: Boy peeking ON TOP of the form card */}
+      {/* LEFT CHARACTER: Boy peeking from behind the card's left edge */}
+      {/* Only head + upper body visible — positioned in top-left of card */}
       <motion.div
-        initial={{ x: -50, opacity: 0 }}
+        initial={{ x: -60, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 80, damping: 14, delay: 0.1 }}
+        transition={{ type: "spring", stiffness: 70, damping: 14, delay: 0.1 }}
         className="absolute z-30 pointer-events-none select-none"
         style={{
-          /* Position: left side of card, overlapping the card edge */
-          left: "-70px",       /* peek out from the left */
-          top: "8%",           /* head starts near top of card */
-          bottom: "22%",       /* feet end above the bottom-students area */
-          width: "180px",
+          left: "-50px",
+          top: "5%",
+          height: "42%",
+          width: "140px",
         }}
       >
         <motion.div
           animate={{
-            y: [0, -6, 0],
-            rotate: [-0.5, 0.8, -0.5],
+            y: [0, -4, 0],
+            rotate: [-0.3, 0.6, -0.3],
           }}
           transition={{
             repeat: Infinity,
             duration: 4,
             ease: "easeInOut",
           }}
-          className="h-full w-full flex items-end"
+          className="h-full w-full flex items-start"
         >
           {leftImage && (
             <img
               src={leftImage}
               alt="Left Character"
-              className="h-full w-auto object-contain object-bottom drop-shadow-[0_10px_30px_rgba(0,0,0,0.18)]"
+              className="h-full w-auto object-contain object-top drop-shadow-[0_8px_24px_rgba(0,0,0,0.15)]"
             />
           )}
         </motion.div>
       </motion.div>
 
-      {/* RIGHT CHARACTER: Girl peeking ON TOP of the form card */}
+      {/* RIGHT CHARACTER: Girl peeking from behind the card's right edge */}
       <motion.div
-        initial={{ x: 50, opacity: 0 }}
+        initial={{ x: 60, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 80, damping: 14, delay: 0.15 }}
+        transition={{ type: "spring", stiffness: 70, damping: 14, delay: 0.15 }}
         className="absolute z-30 pointer-events-none select-none"
         style={{
-          /* Position: right side of card, overlapping the card edge */
-          right: "-65px",      /* peek out from the right */
-          top: "10%",          /* head starts near top of card */
-          bottom: "22%",       /* feet end above the bottom-students area */
-          width: "170px",
+          right: "-45px",
+          top: "7%",
+          height: "38%",
+          width: "130px",
         }}
       >
         <motion.div
           animate={{
-            y: [0, -6, 0],
-            rotate: [0.5, -0.8, 0.5],
+            y: [0, -4, 0],
+            rotate: [0.3, -0.6, 0.3],
           }}
           transition={{
             repeat: Infinity,
             duration: 4.5,
             ease: "easeInOut",
           }}
-          className="h-full w-full flex items-end"
+          className="h-full w-full flex items-start"
         >
           {rightImage && (
             <img
               src={rightImage}
               alt="Right Character"
-              className="h-full w-auto object-contain object-bottom drop-shadow-[0_10px_30px_rgba(0,0,0,0.18)]"
+              className="h-full w-auto object-contain object-top drop-shadow-[0_8px_24px_rgba(0,0,0,0.15)]"
             />
           )}
         </motion.div>

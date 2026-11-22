@@ -44,7 +44,12 @@ export function RegistrationForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.fullName || !formData.email || !formData.phone || !formData.stream) {
+    if (
+      !formData.fullName ||
+      !formData.email ||
+      !formData.phone ||
+      !formData.stream
+    ) {
       return;
     }
 
@@ -53,10 +58,10 @@ export function RegistrationForm({
     setTimeout(() => {
       setIsSubmitting(false);
       setIsSuccess(true);
-      const generatedId = "LS-" + Math.floor(100000 + Math.random() * 900000);
+      const generatedId =
+        "LS-" + Math.floor(100000 + Math.random() * 900000);
       setRegId(generatedId);
 
-      // Trigger Confetti fireworks
       confetti({
         particleCount: 90,
         spread: 70,
@@ -78,27 +83,70 @@ export function RegistrationForm({
         initial={{ opacity: 0, y: 25, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="relative bg-white rounded-[32px] sm:rounded-[38px] p-6 sm:p-8 shadow-[0_20px_60px_-15px_rgba(2,132,199,0.22),0_4px_25px_rgba(0,0,0,0.06)] border border-sky-100/60 z-10 overflow-hidden pb-48 sm:pb-52"
+        className="relative bg-white/95 backdrop-blur-sm rounded-[32px] sm:rounded-[36px] p-6 sm:p-8 shadow-[0_20px_60px_-15px_rgba(2,132,199,0.22),0_4px_25px_rgba(0,0,0,0.06)] border border-sky-100/50 z-10 overflow-hidden"
+        style={{ paddingBottom: "240px" }}
       >
-        {/* Blue Wave Background inside the Card */}
+        {/* Blue Wave Background — visible at the bottom of the card */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-85"
+          className="absolute inset-0 pointer-events-none"
           style={{
             backgroundImage: "url('/images/blue-wave-background.png')",
             backgroundSize: "cover",
             backgroundPosition: "center bottom",
+            opacity: 0.9,
           }}
         />
 
-        {/* Soft White Gradient Layer for readability — fades to transparent at bottom to show blue wave */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/97 via-white/95 to-white/5 pointer-events-none" />
+        {/* White gradient overlay — solid white top → transparent bottom to reveal blue wave */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.97) 35%, rgba(255,255,255,0.90) 55%, rgba(255,255,255,0.3) 75%, rgba(255,255,255,0.0) 90%)",
+          }}
+        />
 
-        {/* Decorative blue corner accents (like the reference) */}
-        <div className="absolute top-0 left-0 w-20 h-20 pointer-events-none">
-          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-sky-400/15 to-transparent rounded-tl-[32px]" />
-        </div>
-        <div className="absolute top-0 right-0 w-16 h-16 pointer-events-none">
-          <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-bl from-blue-400/10 to-transparent rounded-tr-[32px]" />
+        {/* Blue decorative accent — top-left corner (prominent like reference) */}
+        <div className="absolute top-0 left-0 w-28 h-28 pointer-events-none overflow-hidden rounded-tl-[32px] sm:rounded-tl-[36px]">
+          <svg
+            viewBox="0 0 120 120"
+            className="w-full h-full"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M0 0 L80 0 C45 15, 20 50, 0 90 Z"
+              fill="url(#blueAccent)"
+              opacity="0.5"
+            />
+            <path
+              d="M0 0 L50 0 C30 10, 12 35, 0 60 Z"
+              fill="url(#blueAccent2)"
+              opacity="0.7"
+            />
+            <defs>
+              <linearGradient
+                id="blueAccent"
+                x1="0"
+                y1="0"
+                x2="80"
+                y2="90"
+              >
+                <stop offset="0%" stopColor="#38bdf8" />
+                <stop offset="100%" stopColor="#0070f3" />
+              </linearGradient>
+              <linearGradient
+                id="blueAccent2"
+                x1="0"
+                y1="0"
+                x2="50"
+                y2="60"
+              >
+                <stop offset="0%" stopColor="#0ea5e9" />
+                <stop offset="100%" stopColor="#2563eb" />
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
 
         {/* Top Header with Learn-Steer Capsule Logo */}
@@ -239,22 +287,32 @@ export function RegistrationForm({
                 Registration Confirmed!
               </h3>
               <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-                Welcome to Learn-Steer, <strong className="text-slate-800">{formData.fullName}</strong>.
+                Welcome to Learn-Steer,{" "}
+                <strong className="text-slate-800">
+                  {formData.fullName}
+                </strong>
+                .
               </p>
 
               {/* Ticket Details */}
               <div className="my-4 p-3.5 rounded-2xl bg-white/95 border border-sky-100 shadow-sm text-left space-y-1.5 text-xs">
                 <div className="flex justify-between border-b border-slate-100 pb-1.5">
                   <span className="text-slate-500">Registration ID:</span>
-                  <span className="font-mono font-bold text-[#0070f3]">{regId}</span>
+                  <span className="font-mono font-bold text-[#0070f3]">
+                    {regId}
+                  </span>
                 </div>
                 <div className="flex justify-between border-b border-slate-100 pb-1.5">
                   <span className="text-slate-500">Stream:</span>
-                  <span className="font-medium text-slate-800">{formData.stream}</span>
+                  <span className="font-medium text-slate-800">
+                    {formData.stream}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Email:</span>
-                  <span className="font-medium text-slate-800 truncate max-w-[170px]">{formData.email}</span>
+                  <span className="font-medium text-slate-800 truncate max-w-[170px]">
+                    {formData.email}
+                  </span>
                 </div>
               </div>
 
@@ -269,22 +327,25 @@ export function RegistrationForm({
           )}
         </AnimatePresence>
 
-        {/* BOTTOM STUDENTS: Anchored flush inside the card's bottom curve */}
-        <div className="absolute bottom-0 left-0 right-0 pointer-events-none select-none z-20 flex justify-center overflow-hidden rounded-b-[32px] sm:rounded-b-[38px]">
+        {/* BOTTOM STUDENTS: Large, taking up ~35-40% of card bottom */}
+        <div className="absolute bottom-0 left-0 right-0 pointer-events-none select-none z-20 flex justify-center overflow-hidden rounded-b-[32px] sm:rounded-b-[36px]">
           <motion.div
-            initial={{ y: 25, opacity: 0 }}
+            initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 80, damping: 15, delay: 0.25 }}
-            className="w-full flex justify-center"
+            transition={{
+              type: "spring",
+              stiffness: 70,
+              damping: 14,
+              delay: 0.2,
+            }}
+            className="w-full"
           >
             {bottomImage && (
               <img
                 src={bottomImage}
                 alt="Audience of Students"
                 className="w-full h-auto object-cover object-top"
-                style={{
-                  maxHeight: "200px",
-                }}
+                style={{ maxHeight: "240px" }}
               />
             )}
           </motion.div>
