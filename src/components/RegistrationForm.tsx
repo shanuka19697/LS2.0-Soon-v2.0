@@ -78,7 +78,7 @@ export function RegistrationForm({
         initial={{ opacity: 0, y: 25, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="relative bg-white rounded-[38px] p-6 sm:p-8 shadow-[0_20px_60px_-15px_rgba(2,132,199,0.22),0_4px_25px_rgba(0,0,0,0.06)] border border-white/80 z-10 overflow-hidden pb-44 sm:pb-50"
+        className="relative bg-white rounded-[38px] p-6 sm:p-8 shadow-[0_20px_60px_-15px_rgba(2,132,199,0.22),0_4px_25px_rgba(0,0,0,0.06)] border border-white/80 z-20 overflow-hidden pb-48 sm:pb-52"
       >
         {/* Blue Wave Background inside the Card */}
         <div
@@ -262,7 +262,7 @@ export function RegistrationForm({
         </AnimatePresence>
 
         {/* BOTTOM STUDENTS: Anchored flush inside the card's bottom curve */}
-        <div className="absolute bottom-0 left-0 right-0 pointer-events-none select-none z-20 flex justify-center">
+        <div className="absolute bottom-0 left-0 right-0 pointer-events-none select-none z-30 flex justify-center">
           <motion.div
             initial={{ y: 25, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
