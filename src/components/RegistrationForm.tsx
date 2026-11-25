@@ -80,46 +80,48 @@ export function RegistrationForm({
   };
 
   return (
-    <div className="relative w-full max-w-[440px] sm:max-w-[465px] mx-auto">
-      {/* Outer Card with 3D shadow and rounded corners */}
+    <div className="relative w-full max-w-[440px] sm:max-w-[480px] mx-auto">
+      {/* Outer Card locked to card-frame.png natural aspect ratio (576:968)
+          so character positions and clear middle corridor never drift across screen sizes */}
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="relative rounded-[36px] sm:rounded-[40px] overflow-hidden card-elevated-shadow border border-sky-100/70"
+        className="relative w-full aspect-[576/968] rounded-[34px] sm:rounded-[40px] overflow-hidden card-elevated-shadow border border-sky-100/70 bg-white"
       >
         {/* Background Artwork containing:
-            - Left boy peeking seamlessly
-            - Right girl peeking seamlessly
-            - Bottom students pointing up
+            - Left boy peeking seamlessly (x <= 23.1%)
+            - Right girl peeking seamlessly (x >= 78.0%)
+            - Bottom students pointing up (y >= 70.0%)
             - Top-left & bottom blue waves
-            - Card background gradient
         */}
         <img
           src={cardImage}
           alt="Learn-Steer Card Frame"
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+          className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0"
         />
 
-        {/* Content Container positioned over the pristine white area */}
-        <div className="relative z-10 flex flex-col items-center pt-6 sm:pt-8 pb-56 sm:pb-64 px-8 sm:px-11">
+        {/* Content positioned strictly inside the character-free central zone:
+            - Horizontal: left=23.5% .. right=77.5% (54% width, clears left boy & right girl)
+            - Vertical: top=4.5% .. bottom=32% (ends at 68% height, clearing bottom student crowd at 70%) */}
+        <div className="absolute inset-x-0 top-[4.5%] bottom-[32%] z-10 flex flex-col items-center">
           {/* Top Brand Logo Capsule */}
-          <div className="mb-5 sm:mb-6">
-            <LearnSteerLogo />
+          <div className="mb-1.5 sm:mb-4 px-4 flex justify-center shrink-0">
+            <LearnSteerLogo className="scale-[0.80] sm:scale-[0.92] origin-top" />
           </div>
 
-          {/* Registration Form */}
-          <div className="w-full max-w-[340px]">
+          {/* Registration Form constrained inside the exact safe central corridor */}
+          <div className="w-full pl-[23.5%] pr-[22.5%] flex-1 flex flex-col justify-center">
             <motion.form
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
               onSubmit={handleSubmit}
-              className="space-y-3.5 sm:space-y-4"
+              className="space-y-1.5 sm:space-y-2.5"
             >
               {/* Field 1: Full Name */}
               <div>
-                <label className="flex items-center gap-2 text-[#0f2c59] font-bold text-xs sm:text-sm mb-1 text-left">
-                  <User className="w-4 h-4 text-[#0f2c59] stroke-[2.5]" />
+                <label className="flex items-center gap-1.5 text-[#0f2c59] font-bold text-[11px] sm:text-[13px] mb-0.5 sm:mb-1 text-left">
+                  <User className="w-3.5 h-3.5 text-[#0f2c59] stroke-[2.5] shrink-0" />
                   <span>Full Name</span>
                 </label>
                 <input
@@ -128,14 +130,14 @@ export function RegistrationForm({
                   placeholder="Enter your full name"
                   value={registration.fullName}
                   onChange={(e) => updateField("fullName", e.target.value)}
-                  className="w-full px-4 py-2.5 sm:py-3 bg-white/95 border border-sky-100/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02),0_2px_8px_rgba(2,132,199,0.04)] focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100/80 rounded-2xl text-slate-800 text-xs sm:text-sm font-medium placeholder-slate-400 outline-none transition-all"
+                  className="w-full px-3 sm:px-3.5 py-1.5 sm:py-2.5 bg-white/95 border border-sky-100/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02),0_2px_8px_rgba(2,132,199,0.05)] focus:bg-white focus:border-sky-500 focus:ring-3 focus:ring-sky-100/80 rounded-xl sm:rounded-2xl text-slate-800 text-[11px] sm:text-[13px] font-medium placeholder-slate-400 outline-none transition-all"
                 />
               </div>
 
               {/* Field 2: Email */}
               <div>
-                <label className="flex items-center gap-2 text-[#0f2c59] font-bold text-xs sm:text-sm mb-1 text-left">
-                  <Mail className="w-4 h-4 text-[#0f2c59] stroke-[2.5]" />
+                <label className="flex items-center gap-1.5 text-[#0f2c59] font-bold text-[11px] sm:text-[13px] mb-0.5 sm:mb-1 text-left">
+                  <Mail className="w-3.5 h-3.5 text-[#0f2c59] stroke-[2.5] shrink-0" />
                   <span>Email</span>
                 </label>
                 <input
@@ -144,14 +146,14 @@ export function RegistrationForm({
                   placeholder="Enter your email address"
                   value={registration.email}
                   onChange={(e) => updateField("email", e.target.value)}
-                  className="w-full px-4 py-2.5 sm:py-3 bg-white/95 border border-sky-100/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02),0_2px_8px_rgba(2,132,199,0.04)] focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100/80 rounded-2xl text-slate-800 text-xs sm:text-sm font-medium placeholder-slate-400 outline-none transition-all"
+                  className="w-full px-3 sm:px-3.5 py-1.5 sm:py-2.5 bg-white/95 border border-sky-100/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02),0_2px_8px_rgba(2,132,199,0.05)] focus:bg-white focus:border-sky-500 focus:ring-3 focus:ring-sky-100/80 rounded-xl sm:rounded-2xl text-slate-800 text-[11px] sm:text-[13px] font-medium placeholder-slate-400 outline-none transition-all"
                 />
               </div>
 
               {/* Field 3: Phone Number */}
               <div>
-                <label className="flex items-center gap-2 text-[#0f2c59] font-bold text-xs sm:text-sm mb-1 text-left">
-                  <Phone className="w-4 h-4 text-[#0f2c59] stroke-[2.5]" />
+                <label className="flex items-center gap-1.5 text-[#0f2c59] font-bold text-[11px] sm:text-[13px] mb-0.5 sm:mb-1 text-left">
+                  <Phone className="w-3.5 h-3.5 text-[#0f2c59] stroke-[2.5] shrink-0" />
                   <span>Phone Number</span>
                 </label>
                 <input
@@ -160,14 +162,14 @@ export function RegistrationForm({
                   placeholder="Enter your phone number"
                   value={registration.phone}
                   onChange={(e) => updateField("phone", e.target.value)}
-                  className="w-full px-4 py-2.5 sm:py-3 bg-white/95 border border-sky-100/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02),0_2px_8px_rgba(2,132,199,0.04)] focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100/80 rounded-2xl text-slate-800 text-xs sm:text-sm font-medium placeholder-slate-400 outline-none transition-all"
+                  className="w-full px-3 sm:px-3.5 py-1.5 sm:py-2.5 bg-white/95 border border-sky-100/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02),0_2px_8px_rgba(2,132,199,0.05)] focus:bg-white focus:border-sky-500 focus:ring-3 focus:ring-sky-100/80 rounded-xl sm:rounded-2xl text-slate-800 text-[11px] sm:text-[13px] font-medium placeholder-slate-400 outline-none transition-all"
                 />
               </div>
 
               {/* Field 4: Stream */}
               <div>
-                <label className="flex items-center gap-2 text-[#0f2c59] font-bold text-xs sm:text-sm mb-1 text-left">
-                  <GraduationCap className="w-4 h-4 text-[#0f2c59] stroke-[2.5]" />
+                <label className="flex items-center gap-1.5 text-[#0f2c59] font-bold text-[11px] sm:text-[13px] mb-0.5 sm:mb-1 text-left">
+                  <GraduationCap className="w-3.5 h-3.5 text-[#0f2c59] stroke-[2.5] shrink-0" />
                   <span>Stream</span>
                 </label>
                 <div className="relative">
@@ -175,7 +177,7 @@ export function RegistrationForm({
                     required
                     value={registration.stream}
                     onChange={(e) => updateField("stream", e.target.value)}
-                    className="w-full px-4 py-2.5 sm:py-3 bg-white/95 border border-sky-100/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02),0_2px_8px_rgba(2,132,199,0.04)] focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100/80 rounded-2xl text-slate-800 text-xs sm:text-sm font-medium outline-none transition-all appearance-none cursor-pointer"
+                    className="w-full pl-3 sm:pl-3.5 pr-8 py-1.5 sm:py-2.5 bg-white/95 border border-sky-100/90 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02),0_2px_8px_rgba(2,132,199,0.05)] focus:bg-white focus:border-sky-500 focus:ring-3 focus:ring-sky-100/80 rounded-xl sm:rounded-2xl text-slate-800 text-[11px] sm:text-[13px] font-medium outline-none transition-all appearance-none cursor-pointer truncate"
                   >
                     <option value="" disabled>
                       Select your stream
@@ -186,30 +188,30 @@ export function RegistrationForm({
                       </option>
                     ))}
                   </select>
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
-                    <ChevronDown className="w-4 h-4 stroke-[2.5]" />
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
+                    <ChevronDown className="w-3.5 h-3.5 stroke-[2.5]" />
                   </div>
                 </div>
               </div>
 
               {/* Submit Button: "Register →" transitions to Question 1 */}
-              <div className="pt-2">
+              <div className="pt-1 sm:pt-2">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-2 py-3 sm:py-3.5 px-6 rounded-full font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#0070f3] to-[#0051d4] hover:from-[#0060df] hover:to-[#0041b8] shadow-[0_12px_28px_-4px_rgba(0,112,243,0.38)] transition-all duration-300 disabled:opacity-60 cursor-pointer"
+                  className="w-full flex items-center justify-center gap-1.5 py-2 sm:py-3 px-5 rounded-full font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-[#0070f3] to-[#0051d4] hover:from-[#0060df] hover:to-[#0041b8] shadow-[0_12px_28px_-4px_rgba(0,112,243,0.38)] transition-all duration-300 disabled:opacity-60 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <span className="flex items-center gap-2">
-                      <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       Starting Survey...
                     </span>
                   ) : (
                     <>
                       <span>Register</span>
-                      <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
+                      <ArrowRight className="w-4 h-4 stroke-[2.5]" />
                     </>
                   )}
                 </motion.button>

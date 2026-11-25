@@ -5,15 +5,15 @@ import { RegistrationForm } from "@/components/RegistrationForm";
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen w-full flex flex-col items-center justify-center p-3 sm:p-6 bg-[#ebf3fa] text-slate-800 selection:bg-sky-500 selection:text-white overflow-hidden">
+    <main className="relative min-h-screen w-full flex flex-col items-center justify-center p-3 sm:p-6 bg-[#ebf3fa] text-slate-800 selection:bg-sky-500 selection:text-white overflow-x-hidden">
       {/* Soft ambient background glows */}
-      <div className="absolute inset-0 pointer-events-none">
+      <div aria-hidden="true" className="fixed inset-0 pointer-events-none">
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-sky-200/40 blur-[130px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-blue-200/30 blur-[130px]" />
       </div>
 
       {/* Centered Main Registration Card */}
-      <div className="relative w-full max-w-[440px] sm:max-w-[465px] my-auto py-4 sm:py-6 z-10 flex items-center justify-center">
+      <div className="relative w-full max-w-[440px] sm:max-w-[480px] my-auto py-4 sm:py-6 z-10 flex items-center justify-center">
         <RegistrationForm />
       </div>
 
