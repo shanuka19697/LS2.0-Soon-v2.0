@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -37,10 +38,21 @@ export function QuestionCard({ step }: QuestionCardProps) {
   const question = SURVEY_QUESTIONS[step - 1] ?? SURVEY_QUESTIONS[0];
 
   const [validationError, setValidationError] = useState("");
+  const [missingRegistration, setMissingRegistration] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
   const [isNavigating, setIsNavigating] = useState(false);
 
   const currentAnswer = isHydrated ? answers[question.id] ?? "" : "";
+  const backHref = step <= 1 ? "/" : `/questions/${step - 1}`;
+
+  // Reset transient navigation lock synchronously when Next.js Activity hides this page
+  useLayoutEffect(() => {
+    return () => {
+      setIsNavigating(false);
+      setValidationError("");
+      setMissingRegistration(false);
+    };
+  }, [step]);
 
   // Mark splash as seen if user entered directly on a question route, and prefetch adjacent routes
   useEffect(() => {
@@ -50,10 +62,8 @@ export function QuestionCard({ step }: QuestionCardProps) {
     } else {
       router.prefetch("/questions/complete");
     }
-    if (step > 1) {
-      router.prefetch(`/questions/${step - 1}`);
-    }
-  }, [step, totalSteps, router]);
+    router.prefetch(backHref);
+  }, [step, totalSteps, backHref, router]);
 
   const handleSelectChoice = (value: string) => {
     setAnswer(question.id, value);
@@ -67,16 +77,10 @@ export function QuestionCard({ step }: QuestionCardProps) {
     }
   };
 
-  const handleBack = () => {
-    if (step <= 1) {
-      router.push("/");
-    } else {
-      router.push(`/questions/${step - 1}`);
-    }
-  };
-
-  const handleNext = (e: React.FormEvent) => {
+  const handleNext = async (e: React.FormEvent) => {
     e.preventDefault();
+    setMissingRegistration(false);
+
     if (!currentAnswer.trim()) {
       setValidationError(
         question.type === "choice"
@@ -87,11 +91,66 @@ export function QuestionCard({ step }: QuestionCardProps) {
       return;
     }
 
-    setIsNavigating(true);
     if (step < totalSteps) {
+      setIsNavigating(true);
       router.push(`/questions/${step + 1}`);
-    } else {
+      return;
+    }
+
+    // Final step (Q10): verify registration details & all 10 answers, then store in Google Spreadsheet
+    if (
+      !registration.fullName.trim() ||
+      !registration.email.trim() ||
+      !registration.phone.trim() ||
+      !registration.stream.trim()
+    ) {
+      setMissingRegistration(true);
+      setValidationError("Please complete your registration details first.");
+      setShakeKey((k) => k + 1);
+      return;
+    }
+
+    setIsNavigating(true);
+    setValidationError("");
+
+    try {
+      const response = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          registration,
+          answers,
+          q5OtherDetail,
+        }),
+      });
+
+      const result = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        code?: string;
+        missingQuestion?: number;
+        error?: string;
+      };
+
+      if (!response.ok || !result.ok) {
+        setIsNavigating(false);
+        if (result.code === "MISSING_REGISTRATION") {
+          setMissingRegistration(true);
+        }
+        setValidationError(
+          result.error ||
+            "Could not save your response to Google Sheets. Please try again."
+        );
+        setShakeKey((k) => k + 1);
+        return;
+      }
+
       router.push("/questions/complete");
+    } catch {
+      setIsNavigating(false);
+      setValidationError(
+        "Network error while submitting your survey. Please check your connection and retry."
+      );
+      setShakeKey((k) => k + 1);
     }
   };
 
@@ -139,7 +198,10 @@ export function QuestionCard({ step }: QuestionCardProps) {
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-sky-100/90 shadow-xs">
                 <span className="w-2 h-2 rounded-full bg-[#0070f3] animate-pulse" />
                 <span className="text-[11px] sm:text-xs font-bold text-[#0f2c59] tracking-tight">
-                  Question {step} <span className="text-slate-400 font-semibold">of {totalSteps}</span>
+                  Question {step}{" "}
+                  <span className="text-slate-400 font-semibold">
+                    of {totalSteps}
+                  </span>
                 </span>
               </div>
 
@@ -154,40 +216,53 @@ export function QuestionCard({ step }: QuestionCardProps) {
               )}
             </div>
 
-            {/* Smooth Animated Progress Bar + Clickable Completed Step Dots */}
-            <div className="w-full space-y-2">
+            {/* Smooth Animated Progress Bar + Clickable Numbered Step Badges */}
+            <div className="w-full space-y-2.5">
               <div className="w-full h-2 rounded-full bg-sky-100/90 overflow-hidden shadow-[inset_0_1px_2px_rgba(15,44,89,0.06)]">
                 <motion.div
-                  initial={{ width: `${Math.max(5, ((step - 1) / totalSteps) * 100)}%` }}
+                  initial={{
+                    width: `${Math.max(5, ((step - 1) / totalSteps) * 100)}%`,
+                  }}
                   animate={{ width: `${progressPercent}%` }}
                   transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                   className="h-full rounded-full bg-gradient-to-r from-[#0ea5e9] via-[#0070f3] to-[#2563eb] shadow-[0_0_10px_rgba(0,112,243,0.45)]"
                 />
               </div>
 
-              {/* Mini step pills for quick review navigation */}
-              <div className="flex items-center justify-between gap-1 px-0.5">
+              {/* Numbered step badges so users can jump back to edit any visited or answered question */}
+              <div className="grid grid-cols-10 gap-1 sm:gap-1.5">
                 {SURVEY_QUESTIONS.map((q) => {
                   const isCurrent = q.id === step;
-                  const isAnswered = isHydrated && Boolean((answers[q.id] ?? "").trim());
+                  const isAnswered =
+                    isHydrated && Boolean((answers[q.id] ?? "").trim());
                   const canJump = isAnswered || q.id < step;
 
+                  if (canJump && !isCurrent) {
+                    return (
+                      <Link
+                        key={q.id}
+                        href={`/questions/${q.id}`}
+                        aria-label={`Edit Question ${q.id}`}
+                        title={`Go to Question ${q.id}`}
+                        className="h-6 sm:h-7 rounded-lg flex items-center justify-center text-[10px] sm:text-[11px] font-bold bg-sky-100/95 hover:bg-sky-200 text-[#0f2c59] border border-sky-200/80 transition-all shadow-2xs"
+                      >
+                        {q.id}
+                      </Link>
+                    );
+                  }
+
                   return (
-                    <button
+                    <span
                       key={q.id}
-                      type="button"
-                      disabled={!canJump && !isCurrent}
-                      onClick={() => canJump && router.push(`/questions/${q.id}`)}
-                      aria-label={`Question ${q.id}`}
-                      title={`Question ${q.id}`}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                      aria-current={isCurrent ? "step" : undefined}
+                      className={`h-6 sm:h-7 rounded-lg flex items-center justify-center text-[10px] sm:text-[11px] font-bold transition-all ${
                         isCurrent
-                          ? "flex-[2.2] bg-[#0070f3] shadow-[0_2px_6px_rgba(0,112,243,0.4)]"
-                          : isAnswered
-                          ? "flex-1 bg-sky-400 hover:bg-sky-500 cursor-pointer"
-                          : "flex-1 bg-slate-200/80 cursor-default"
+                          ? "bg-[#0070f3] text-white shadow-[0_4px_10px_rgba(0,112,243,0.35)]"
+                          : "bg-white/75 text-slate-400 border border-slate-200/70"
                       }`}
-                    />
+                    >
+                      {q.id}
+                    </span>
                   );
                 })}
               </div>
@@ -228,9 +303,7 @@ export function QuestionCard({ step }: QuestionCardProps) {
                 <motion.div
                   key={shakeKey}
                   animate={
-                    shakeKey > 0
-                      ? { x: [0, -6, 6, -4, 4, 0] }
-                      : { x: 0 }
+                    shakeKey > 0 ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }
                   }
                   transition={{ duration: 0.35 }}
                 >
@@ -292,23 +365,26 @@ export function QuestionCard({ step }: QuestionCardProps) {
 
                       {/* Optional specify box when "Other" is selected on Question 5 */}
                       <AnimatePresence>
-                        {question.allowOtherDetail && currentAnswer === "Other" && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className="overflow-hidden pt-1"
-                          >
-                            <input
-                              type="text"
-                              value={q5OtherDetail}
-                              onChange={(e) => setQ5OtherDetail(e.target.value)}
-                              placeholder="Please specify resource type (optional)..."
-                              className="w-full px-4 py-2.5 bg-white/95 border border-sky-200 focus:border-[#0070f3] focus:ring-4 focus:ring-sky-100/80 rounded-xl text-slate-800 text-xs sm:text-sm font-medium placeholder-slate-400 outline-none shadow-xs"
-                            />
-                          </motion.div>
-                        )}
+                        {question.allowOtherDetail &&
+                          currentAnswer === "Other" && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: "auto" }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden pt-1"
+                            >
+                              <input
+                                type="text"
+                                value={q5OtherDetail}
+                                onChange={(e) =>
+                                  setQ5OtherDetail(e.target.value)
+                                }
+                                placeholder="Please specify resource type (optional)..."
+                                className="w-full px-4 py-2.5 bg-white/95 border border-sky-200 focus:border-[#0070f3] focus:ring-4 focus:ring-sky-100/80 rounded-xl text-slate-800 text-xs sm:text-sm font-medium placeholder-slate-400 outline-none shadow-xs"
+                              />
+                            </motion.div>
+                          )}
                       </AnimatePresence>
                     </div>
                   ) : (
@@ -328,17 +404,27 @@ export function QuestionCard({ step }: QuestionCardProps) {
                   )}
                 </motion.div>
 
-                {/* Inline Validation Hint */}
+                {/* Inline Validation / Submission Error Hint */}
                 <AnimatePresence>
                   {validationError && (
                     <motion.div
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
-                      className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50/95 border border-rose-200/80 text-rose-600 text-xs font-semibold shadow-xs"
+                      className="flex flex-col gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50/95 border border-rose-200/80 text-rose-600 text-xs font-semibold shadow-xs"
                     >
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>{validationError}</span>
+                      <div className="flex items-start gap-1.5">
+                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>{validationError}</span>
+                      </div>
+                      {missingRegistration && (
+                        <Link
+                          href="/"
+                          className="inline-flex items-center gap-1 self-start text-[11px] font-bold text-[#0070f3] underline hover:text-[#0051d4] pl-5"
+                        >
+                          Go back to fill registration details &rarr;
+                        </Link>
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -347,16 +433,13 @@ export function QuestionCard({ step }: QuestionCardProps) {
 
             {/* Navigation Buttons */}
             <div className="mt-5 flex items-center gap-3">
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={handleBack}
-                className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-3 sm:py-3.5 rounded-full font-bold text-xs sm:text-sm text-[#0f2c59] bg-white/95 hover:bg-white border border-sky-100/90 option-soft-shadow transition-all cursor-pointer shrink-0"
+              <Link
+                href={backHref}
+                className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-3 sm:py-3.5 rounded-full font-bold text-xs sm:text-sm text-[#0f2c59] bg-white/95 hover:bg-white border border-sky-100/90 option-soft-shadow transition-all hover:scale-[1.02] active:scale-[0.97] shrink-0"
               >
                 <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
                 <span>{step === 1 ? "Details" : "Back"}</span>
-              </motion.button>
+              </Link>
 
               <motion.button
                 type="submit"
@@ -370,6 +453,11 @@ export function QuestionCard({ step }: QuestionCardProps) {
                     <span>Next Question</span>
                     <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                   </>
+                ) : isNavigating ? (
+                  <span className="flex items-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Saving Submission...</span>
+                  </span>
                 ) : (
                   <>
                     <span>Complete Survey</span>

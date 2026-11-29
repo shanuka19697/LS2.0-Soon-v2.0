@@ -12,7 +12,6 @@ export interface RegistrationDetails {
   email: string;
   phone: string;
   stream: string;
-  regId: string;
 }
 
 export interface SurveyContextValue {
@@ -31,7 +30,6 @@ const DEFAULT_REGISTRATION: RegistrationDetails = {
   email: "",
   phone: "",
   stream: "",
-  regId: "",
 };
 
 const EMPTY_ANSWERS: Record<number, string> = {};
@@ -77,7 +75,13 @@ function getRegSnapshot(): RegistrationDetails {
     }
     if (raw !== rawRegCache) {
       rawRegCache = raw;
-      parsedRegCache = JSON.parse(raw) as RegistrationDetails;
+      const parsed = JSON.parse(raw) as Partial<RegistrationDetails>;
+      parsedRegCache = {
+        fullName: parsed.fullName ?? "",
+        email: parsed.email ?? "",
+        phone: parsed.phone ?? "",
+        stream: parsed.stream ?? "",
+      };
       memoryRegFallback = parsedRegCache;
     }
     return parsedRegCache;

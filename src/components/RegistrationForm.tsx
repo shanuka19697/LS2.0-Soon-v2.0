@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -24,6 +24,18 @@ export function RegistrationForm({
   const router = useRouter();
   const { registration, setRegistration } = useSurvey();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Reset transient submitting state synchronously when Next.js Activity hides this route
+  useLayoutEffect(() => {
+    return () => {
+      if (navTimerRef.current) {
+        clearTimeout(navTimerRef.current);
+        navTimerRef.current = null;
+      }
+      setIsSubmitting(false);
+    };
+  }, []);
 
   // Prefetch Question 1 for instant transition upon registration
   useEffect(() => {
@@ -39,10 +51,7 @@ export function RegistrationForm({
     "Other",
   ];
 
-  const updateField = (
-    field: keyof Omit<RegistrationDetails, "regId">,
-    value: string
-  ) => {
+  const updateField = (field: keyof RegistrationDetails, value: string) => {
     setRegistration({
       ...registration,
       [field]: value,
@@ -62,21 +71,21 @@ export function RegistrationForm({
 
     setIsSubmitting(true);
 
-    const regId =
-      registration.regId ||
-      "LS-" + Math.floor(100000 + Math.random() * 900000);
-
     setRegistration({
       fullName: registration.fullName.trim(),
       email: registration.email.trim(),
       phone: registration.phone.trim(),
       stream: registration.stream,
-      regId,
     });
 
-    setTimeout(() => {
+    if (navTimerRef.current) {
+      clearTimeout(navTimerRef.current);
+    }
+    navTimerRef.current = setTimeout(() => {
+      navTimerRef.current = null;
+      setIsSubmitting(false);
       router.push("/questions/1");
-    }, 320);
+    }, 280);
   };
 
   return (
