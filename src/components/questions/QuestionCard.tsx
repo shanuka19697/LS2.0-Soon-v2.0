@@ -16,6 +16,7 @@ import {
 import { SURVEY_QUESTIONS } from "@/data/questions";
 import { useSurvey } from "@/context/SurveyContext";
 import { LearnSteerLogo } from "@/components/LearnSteerLogo";
+import { markSplashSeen } from "@/components/SplashScreen";
 
 interface QuestionCardProps {
   step: number;
@@ -41,8 +42,9 @@ export function QuestionCard({ step }: QuestionCardProps) {
 
   const currentAnswer = isHydrated ? answers[question.id] ?? "" : "";
 
-  // Prefetch next and previous routes for instantaneous transitions
+  // Mark splash as seen if user entered directly on a question route, and prefetch adjacent routes
   useEffect(() => {
+    markSplashSeen();
     if (step < totalSteps) {
       router.prefetch(`/questions/${step + 1}`);
     } else {
